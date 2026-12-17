@@ -1,24 +1,43 @@
+{% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="ru">
   <head>
-    <title>ReDoc</title>
-    <!-- needed for adaptive design -->
-    <meta charset="utf-8"/>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:300,400,700" rel="stylesheet">
-
-    <!--
-    ReDoc doesn't change outer page styles
-    -->
+    <title>Документация Yatube API</title>
     <style>
-      body {
-        margin: 0;
-        padding: 0;
-      }
+      body { margin: 0; }
+      .docs-status { padding: 1rem; font-family: system-ui, sans-serif; }
     </style>
   </head>
   <body>
-    <redoc spec-url='/static/redoc.yaml'></redoc>
-    <script src="https://cdn.jsdelivr.net/npm/redoc/bundles/redoc.standalone.js"> </script>
+    {% static 'redoc.yaml' as schema_url %}
+    <div class="docs-status" id="docs-status">
+      <p id="docs-message" role="status">Загружается документация Yatube API.</p>
+      <noscript>Для просмотра Redoc включите JavaScript.</noscript>
+      <a id="openapi-schema" href="{{ schema_url }}">Открыть схему OpenAPI (YAML)</a>
+    </div>
+    <div id="redoc-container"></div>
+    {# Redoc CE 2.5.1 from npm. License notices are in static/vendor/redoc/. #}
+    <script src="{% static 'vendor/redoc/redoc.standalone.js' %}"></script>
+    <script>
+      const message = document.getElementById('docs-message');
+      if (typeof Redoc === 'undefined') {
+        message.textContent = 'Не удалось загрузить Redoc.';
+      } else {
+        Redoc.init(
+          document.getElementById('openapi-schema').href,
+          {},
+          document.getElementById('redoc-container'),
+          function (error) {
+            if (error) {
+              message.textContent = 'Не удалось отобразить документацию.';
+            } else {
+              document.getElementById('docs-status').hidden = true;
+            }
+          }
+        );
+      }
+    </script>
   </body>
 </html>
